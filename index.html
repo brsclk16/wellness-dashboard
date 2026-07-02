@@ -1039,6 +1039,7 @@ function ls(k,v){
 
 function kvFlush(){
   if(!Object.keys(kvPushQueue).length) return;
+  kvPushQueue={};
   var allData={};
   for(var i=0;i<localStorage.length;i++){
     var key=localStorage.key(i);
@@ -1048,38 +1049,48 @@ function kvFlush(){
   fetch(WORKER_URL,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({data:allData})
-  }).then(function(r){
-    if(r.ok) kvPushQueue={};
+    body:JSON.stringify({action:'sync',data:allData})
   }).catch(function(){});
 }
 
 function kvSync(){
-  // Sayfa açılışında KV'den çek, localStorage'a yaz
   return fetch(WORKER_URL)
     .then(function(r){return r.json();})
     .then(function(res){
-      if(!res.ok||!res.data) return false;
+      if(!res.ok||!res.data) {
+        // KV boş — local varsa KV'ye yükle
+        var allData={};
+        for(var i=0;i<localStorage.length;i++){
+          var key=localStorage.key(i);
+          try{allData[key]=JSON.parse(localStorage.getItem(key));}
+          catch(e){allData[key]=localStorage.getItem(key);}
+        }
+        if(Object.keys(allData).length>0){
+          fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({action:'sync',data:allData})}).catch(function(){});
+        }
+        return false;
+      }
       var kvData=res.data;
-      var localKeys=[];
-      for(var i=0;i<localStorage.length;i++) localKeys.push(localStorage.key(i));
-
-      // KV'deki her key'i localStorage ile karşılaştır
-      // Son yedek zamanını karşılaştır — hangisi daha yeniyse onu kullan
-      var kvLastBackup=kvData['last_backup']||0;
+      var kvLastBackup=parseInt(kvData['last_backup']||0);
       var localLastBackup=parseInt(lg('last_backup',0));
-
       if(kvLastBackup>localLastBackup){
-        // KV daha güncel — KV'den yükle
+        // KV daha güncel — yükle
         Object.keys(kvData).forEach(function(k){
           try{localStorage.setItem(k,typeof kvData[k]==='string'?kvData[k]:JSON.stringify(kvData[k]));}
           catch(e){}
         });
-        console.log('KV\'den senkronize edildi');
-        return true; // reload gerekli
+        return true;
       } else {
-        // Local daha güncel — KV'yi güncelle
-        kvFlush();
+        // Local daha güncel — KV'ye push et
+        var allData2={};
+        for(var i=0;i<localStorage.length;i++){
+          var key2=localStorage.key(i);
+          try{allData2[key2]=JSON.parse(localStorage.getItem(key2));}
+          catch(e){allData2[key2]=localStorage.getItem(key2);}
+        }
+        fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'sync',data:allData2})}).catch(function(){});
         return false;
       }
     })
@@ -3347,7 +3358,7 @@ function manualBackup(){
   fetch('https://wellness-backup.brsclk16.workers.dev',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({data:allData})
+    body:JSON.stringify({action:'backup',data:allData})
   })
   .then(function(r){return r.json();})
   .then(function(res){
@@ -3395,7 +3406,7 @@ function autoBackup(){
   fetch('https://wellness-backup.brsclk16.workers.dev',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({data:allData})
+    body:JSON.stringify({action:'sync',data:allData})
   })
   .then(function(r){return r.json();})
   .then(function(res){
