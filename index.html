@@ -1015,8 +1015,76 @@ function toggleNote(mi){
 
 var cDay=new Date().getDay(),cWk=1,cWO='sal',kCh=null;
 
-function lg(k,d){try{var v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
-function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var WORKER_URL='https://wellness-backup.brsclk16.workers.dev';
+var kvSyncAktif=false;
+var kvPushQueue={};
+var kvPushTimer=null;
+
+function lg(k,d){
+  try{var v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}
+  catch(e){return d;}
+}
+
+function ls(k,v){
+  try{
+    localStorage.setItem(k,JSON.stringify(v));
+    // KV'ye push — debounce ile toplu gönder
+    if(kvSyncAktif){
+      kvPushQueue[k]=v;
+      if(kvPushTimer) clearTimeout(kvPushTimer);
+      kvPushTimer=setTimeout(kvFlush,2000);
+    }
+  }catch(e){}
+}
+
+function kvFlush(){
+  if(!Object.keys(kvPushQueue).length) return;
+  var allData={};
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i);
+    try{allData[key]=JSON.parse(localStorage.getItem(key));}
+    catch(e){allData[key]=localStorage.getItem(key);}
+  }
+  fetch(WORKER_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({data:allData})
+  }).then(function(r){
+    if(r.ok) kvPushQueue={};
+  }).catch(function(){});
+}
+
+function kvSync(){
+  // Sayfa açılışında KV'den çek, localStorage'a yaz
+  return fetch(WORKER_URL)
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(!res.ok||!res.data) return false;
+      var kvData=res.data;
+      var localKeys=[];
+      for(var i=0;i<localStorage.length;i++) localKeys.push(localStorage.key(i));
+
+      // KV'deki her key'i localStorage ile karşılaştır
+      // Son yedek zamanını karşılaştır — hangisi daha yeniyse onu kullan
+      var kvLastBackup=kvData['last_backup']||0;
+      var localLastBackup=parseInt(lg('last_backup',0));
+
+      if(kvLastBackup>localLastBackup){
+        // KV daha güncel — KV'den yükle
+        Object.keys(kvData).forEach(function(k){
+          try{localStorage.setItem(k,typeof kvData[k]==='string'?kvData[k]:JSON.stringify(kvData[k]));}
+          catch(e){}
+        });
+        console.log('KV\'den senkronize edildi');
+        return true; // reload gerekli
+      } else {
+        // Local daha güncel — KV'yi güncelle
+        kvFlush();
+        return false;
+      }
+    })
+    .catch(function(){return false;});
+}
 
 function getAutoWeek(){
   // Program başlangıç tarihi: 17 Haziran 2026 Salı (2. hafta başı)
@@ -1028,6 +1096,22 @@ function getAutoWeek(){
 }
 
 function init(){
+  // KV Sync — sayfa açılışında senkronize et
+  kvSync().then(function(reloadGerekli){
+    kvSyncAktif=true;
+    if(reloadGerekli){
+      // KV'den daha güncel veri geldi, sayfayı yenile
+      location.reload();
+      return;
+    }
+    initCore();
+  }).catch(function(){
+    kvSyncAktif=true;
+    initCore();
+  });
+}
+
+function initCore(){
   // Haftayı programa göre otomatik hesapla
   var autoWk=getAutoWeek();
   cWk=autoWk;
@@ -1060,7 +1144,7 @@ function init(){
   renderBiyoritm();
   loadAiOneri();
   renderSeyahatBanner();
-  setTimeout(autoBackup, 5000);
+  // ls() her çağrıda otomatik KV'ye push ediyor
 
   // Saate göre otomatik sekme seç
   var saat=new Date().getHours();
