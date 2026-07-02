@@ -2413,10 +2413,10 @@ function renderWD(){
       h+='<span class="slb">'+(sc>1?(si+1)+'. set':'Set')+'</span>';
       // KG input
       h+='<div style="display:flex;gap:4px;align-items:center">';
-      h+='<input class="sinp" type="number" inputmode="decimal" placeholder="kg" value="'+kgVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="kg" oninput="svS2(this)" style="width:70px;border-color:'+borderCol+';text-align:center" step="2.5">';
+      h+='<input class="sinp" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="kg" value="'+kgVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="kg" oninput="svS2(this)" style="width:70px;border-color:'+borderCol+';text-align:center">';
       h+='<span style="font-size:12px;color:var(--sub);font-weight:500">×</span>';
       // REP input
-      h+='<input class="sinp" type="number" inputmode="numeric" placeholder="rep" value="'+repVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="rep" oninput="svS2(this)" style="width:56px;border-color:'+borderCol+';text-align:center">';
+      h+='<input class="sinp" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="rep" value="'+repVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="rep" oninput="svS2(this)" style="width:56px;border-color:'+borderCol+';text-align:center">';
       h+='</div>';
       h+='<span class="sok" id="ok_'+mi+'_'+si+'" style="font-size:16px;font-weight:700">✓</span>';
       h+='</div>';
@@ -2490,8 +2490,8 @@ function svS2(inp){
   // Aynı set'in diğer input'unu bul
   var otherField=field==='kg'?'rep':'kg';
   var otherInp=document.querySelector('[data-mi="'+mi+'"][data-si="'+si+'"][data-field="'+otherField+'"]');
-  var otherVal=otherInp?otherInp.value.trim():'';
-  var thisVal=inp.value.trim();
+  var otherVal=otherInp?otherInp.value.trim().replace(',','.'):'';
+  var thisVal=inp.value.trim().replace(',','.');
 
   var kgVal=field==='kg'?thisVal:otherVal;
   var repVal=field==='rep'?thisVal:otherVal;
