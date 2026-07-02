@@ -1107,16 +1107,17 @@ function getAutoWeek(){
 }
 
 function init(){
-  // KV Sync — sayfa açılışında senkronize et
-  kvSync().then(function(reloadGerekli){
+  // Her açılışta KV'den sync et — veri güvenliği için kritik
+  kvSync().then(function(kvdenYuklendi){
     kvSyncAktif=true;
-    if(reloadGerekli){
-      // KV'den daha güncel veri geldi, sayfayı yenile
+    if(kvdenYuklendi){
+      // KV'den daha güncel veri geldi — sayfayı yenile
       location.reload();
       return;
     }
     initCore();
   }).catch(function(){
+    // KV erişilemezse local ile devam et
     kvSyncAktif=true;
     initCore();
   });
