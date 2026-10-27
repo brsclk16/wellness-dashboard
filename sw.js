@@ -1,4 +1,4 @@
-const VERSION = '2026-07-02-v1';
+const VERSION = '2026-10-27-v1';
 const CACHE_NAME = 'wellness-' + VERSION;
 
 self.addEventListener('install', function(e){

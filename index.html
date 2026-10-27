@@ -470,7 +470,7 @@ input{-webkit-appearance:none}
   </div>
   <div class="card"><div class="slbl">Kayıtlar</div><div id="klog"></div></div>
   <div class="card">
-    <div class="slbl">12 Haftalık Grafik</div>
+    <div class="slbl">Haftalık Grafik</div>
     <div style="position:relative;height:180px"><canvas id="kch"></canvas></div>
   </div>
   <div class="card">
@@ -482,7 +482,7 @@ input{-webkit-appearance:none}
     <div id="olc-grafik-stats" style="margin-top:10px"></div>
   </div>
   <div class="card">
-    <div class="slbl">Beslenme Uyumu — 12 Hafta</div>
+    <div class="slbl">Beslenme Uyumu — Haftalık</div>
     <div style="font-size:12px;color:var(--sub);margin-bottom:10px">Haftalık öğün uyumu % · Kilo değişimiyle ilişkisi</div>
     <div style="position:relative;height:180px"><canvas id="uyum-ch"></canvas></div>
     <div id="uyum-stats" style="margin-top:10px"></div>
@@ -1103,7 +1103,14 @@ function getAutoWeek(){
   var now=new Date();
   var diff=Math.floor((now-start)/(1000*60*60*24*7));
   var wk=diff+1;
-  return Math.max(1,Math.min(12,wk));
+  return Math.max(1,wk); // sınırsız — program bitmez
+}
+
+// Grafik/gezinme için toplam hafta sayısı: en az 12, sonra büyür
+function toplamHafta(){
+  var n=Math.max(12,getAutoWeek());
+  try{ lg('kl',[]).forEach(function(x){if(x.w>n) n=x.w;}); }catch(e){}
+  return n;
 }
 
 function init(){
@@ -1580,7 +1587,8 @@ function renderUyumGrafik(){
   var labels=[],uyumData=[],kiloData=[];
   var kiloLog=lg('kl',[{w:1,k:88}]);
 
-  for(var w=1;w<=12;w++){
+  var NH=toplamHafta();
+  for(var w=1;w<=NH;w++){
     labels.push(w+'.');
     var toplamOgun=0,yenilenOgun=0;
     for(var gun=0;gun<7;gun++){
@@ -1615,7 +1623,7 @@ function renderUyumGrafik(){
 
   // Korelasyon analizi
   var pairs=[];
-  for(var i=1;i<12;i++){
+  for(var i=1;i<uyumData.length;i++){
     if(uyumData[i]!==null&&kiloData[i]!==null&&kiloData[i-1]!==null){
       pairs.push({uyum:uyumData[i],kiloDegisim:kiloData[i-1]-kiloData[i]});
     }
@@ -1785,7 +1793,8 @@ function renderOlcGrafik(){
   var olcLog=lg('olc_log',[]);
   var labels=[],data=[];
 
-  for(var w=1;w<=12;w++){
+  var NH=toplamHafta();
+  for(var w=1;w<=NH;w++){
     labels.push(w+'.');
     var entry=null;
     for(var i=0;i<olcLog.length;i++){if(olcLog[i].w===w){entry=olcLog[i];break;}}
@@ -1922,7 +1931,7 @@ function sp(id,el){
 }
 
 function wkCh(d){
-  cWk=Math.max(1,Math.min(12,cWk+d));
+  cWk=Math.max(1,Math.min(toplamHafta(),cWk+d));
   ls('fw',cWk);
   upWL();
   renderWT();
@@ -2670,12 +2679,13 @@ function renderK(){
 
   // Grafik
   var labels=[];
-  for(var i=1;i<=12;i++) labels.push(i+'.');
+  var NH=toplamHafta();
+  for(var i=1;i<=NH;i++) labels.push(i+'.');
   var target=[];
-  for(var i=0;i<12;i++) target.push(+(88-(13/12)*(i+1)).toFixed(1));
-  var actual=new Array(12).fill(null);
-  log.forEach(function(x){if(x.w>=1&&x.w<=12) actual[x.w-1]=x.k;});
-  var hedefCizgi=new Array(12).fill(75);
+  for(var i=0;i<NH;i++) target.push(i<12?+(88-(13/12)*(i+1)).toFixed(1):75);
+  var actual=new Array(NH).fill(null);
+  log.forEach(function(x){if(x.w>=1&&x.w<=NH) actual[x.w-1]=x.k;});
+  var hedefCizgi=new Array(NH).fill(75);
   if(kCh) kCh.destroy();
   kCh=new Chart(document.getElementById('kch'),{
     type:'line',
@@ -2752,7 +2762,8 @@ function renderKompo(){
   var labels=[],yagData=[],kasData=[],yagKgData=[];
   var enSonYag=null,enSonKas=null,enSonKilo=null;
 
-  for(var w=1;w<=12;w++){
+  var NH=toplamHafta();
+  for(var w=1;w<=NH;w++){
     var olc=null;
     for(var i=0;i<olcLog.length;i++){if(olcLog[i].w===w){olc=olcLog[i];break;}}
     var kilo=null;
