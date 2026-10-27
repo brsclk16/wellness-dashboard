@@ -1113,6 +1113,17 @@ function toplamHafta(){
   return n;
 }
 
+// Bir hareketin, verilen haftadan ÖNCEKİ en son kayıtlı haftasını bulur (1 hafta öncesiyle sınırlı değil)
+function oncekiSetler(wo,mi,wk){
+  for(var w=wk-1;w>=1;w--){
+    var ss=lg('wo_'+wo+'_w'+w,{});
+    for(var k in ss){
+      if(k.indexOf(mi+'_')===0 && ss[k] && ss[k]!=='tamam') return {w:w,ss:ss};
+    }
+  }
+  return {w:null,ss:{}};
+}
+
 function init(){
   // Her açılışta KV'den sync et — veri güvenliği için kritik
   kvSync().then(function(kvdenYuklendi){
@@ -1282,7 +1293,7 @@ function gosterHaftaOzeti(wk){
   var enIyiLift=null,enIyiArtis=0;
   LIFTS.forEach(function(lift){
     var best=getBestSet(lg('wo_'+lift.wo+'_w'+wk,{}),lift.mi);
-    var prev=getBestSet(lg('wo_'+lift.wo+'_w'+(wk-1),{}),lift.mi);
+    var prev=getBestSet(oncekiSetler(lift.wo,lift.mi,wk).ss,lift.mi);
     if(best&&prev&&(best.kg-prev.kg)>enIyiArtis){
       enIyiArtis=best.kg-prev.kg;
       enIyiLift={n:lift.n,artis:best.kg-prev.kg,kg:best.kg};
@@ -2329,14 +2340,12 @@ function renderWoPlan(){
   var list=document.getElementById('wo-plan-list');
   if(!card||!list) return;
   var wo=WOS[cWO];
-  var prevSS=lg('wo_'+cWO+'_w'+(cWk-1),{});
-  var hasPrev=Object.keys(prevSS).length>0;
-  if(!hasPrev){card.style.display='none';return;}
-
   var h='';
   var hasAny=false;
   wo.mv.forEach(function(m,mi){
-    // En iyi geçen hafta seti bul
+    // En son kayıtlı haftanın en iyi setini bul
+    var op=oncekiSetler(cWO,mi,cWk);
+    var prevSS=op.ss;
     var best=null;
     for(var si=0;si<m.s;si++){
       var v=prevSS[mi+'_'+si]||'';
@@ -2369,7 +2378,7 @@ function renderWoPlan(){
     h+='<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">';
     h+='<span style="font-size:16px;color:'+renk+'">'+ikon+'</span>';
     h+='<div style="flex:1"><div style="font-size:13px;font-weight:600">'+m.n+'</div>';
-    h+='<div style="font-size:11px;color:var(--sub)">Geçen: '+best.kg+'×'+best.rep+'</div></div>';
+    h+='<div style="font-size:11px;color:var(--sub)">'+(op.w===cWk-1?'Geçen':'Son ('+op.w+'. hf)')+': '+best.kg+'×'+best.rep+'</div></div>';
     h+='<span style="font-size:12px;font-weight:700;color:'+renk+';background:var(--card2);padding:4px 10px;border-radius:8px">'+hedef+'</span>';
     h+='</div>';
   });
@@ -2403,7 +2412,9 @@ function renderWD(){
       h+='<div style="font-size:11px;color:var(--sub);margin-top:1px">25 dk · 5.0 tempo · %15 incline</div>';
       h+='</div></div></div>';
     } else {
-    var prevSS=lg('wo_'+cWO+'_w'+(cWk-1),{});
+    var op=oncekiSetler(cWO,mi,cWk);
+    var prevSS=op.ss;
+    var prevEtiket=op.w===cWk-1?'Önceki':'Son ('+op.w+'. hf)';
     for(var si=0;si<sc;si++){
       var kk=mi+'_'+si;
       var val=ss[kk]||'';
@@ -2416,7 +2427,7 @@ function renderWD(){
       var kgVal=parsedVal?parsedVal.kg:'';
       var repVal=parsedVal?parsedVal.rep:'';
 
-      var prevHint=prevVal?'<span style="font-size:10px;color:var(--sub)">Önceki: '+prevVal+'</span>':'';
+      var prevHint=prevVal?'<span style="font-size:10px;color:var(--sub)">'+prevEtiket+': '+prevVal+'</span>':'';
 
       h+='<div class="sr" style="gap:6px">';
       h+='<span class="slb">'+(sc>1?(si+1)+'. set':'Set')+'</span>';
@@ -2521,7 +2532,7 @@ function svS2(inp){
   // İkisi de doluysa RIR hesapla
   if(kgVal!==''&&repVal!==''&&!isNaN(parseFloat(kgVal))&&!isNaN(parseFloat(repVal))){
     var fullVal=kgVal+'x'+repVal;
-    var prevSS=lg('wo_'+cWO+'_w'+(cWk-1),{});
+    var prevSS=oncekiSetler(cWO,mi,cWk).ss;
     var prevVal=prevSS[key]||'';
     var prog=getProgress(fullVal,prevVal);
     var borderCol=prog==='green'?'var(--green)':prog==='yellow'?'var(--orange)':prog==='red'?'var(--red)':'var(--border2)';
@@ -2563,8 +2574,7 @@ function svS(inp){
   s[mi+'_'+si]=inp.value;
   ls(k,s);
   updateWoProgress();
-  var prevK='wo_'+cWO+'_w'+(cWk-1);
-  var prev=lg(prevK,{});
+  var prev=oncekiSetler(cWO,mi,cWk).ss;
   var prevVal=prev[mi+'_'+si];
   var prog=getProgress(inp.value,prevVal);
   var ok=document.getElementById('ok_'+mi+'_'+si);
@@ -3478,14 +3488,15 @@ function aiOneriGetir(){
   // Son 2 haftanın tüm set verilerini topla
   var veriler={};
   var gunler=['sal','per','cmt','paz'];
-  for(var w=Math.max(1,cWk-1);w<=cWk;w++){
-    veriler['hafta_'+w]={};
+  // Veri girilmiş en son 2 haftayı al (boş haftaları atla)
+  var bulunan=0;
+  for(var w=cWk;w>=1&&bulunan<2;w--){
+    var hf={};
     gunler.forEach(function(gun){
       var ss=lg('wo_'+gun+'_w'+w,{});
-      if(Object.keys(ss).length>0){
-        veriler['hafta_'+w][gun]=ss;
-      }
+      if(Object.keys(ss).length>0) hf[gun]=ss;
     });
+    if(Object.keys(hf).length>0){veriler['hafta_'+w]=hf;bulunan++;}
   }
 
   // WOS verisi ile hareket isimlerini eşleştir
