@@ -2388,6 +2388,39 @@ function renderWoPlan(){
   card.style.display='block';
 }
 
+// Hızlı giriş — tek set
+function hizliKopyala(mi,si,val){
+  if(!parseSet(val)) return;
+  var k='wo_'+cWO+'_w'+cWk;
+  var s=lg(k,{});
+  s[mi+'_'+si]=val;
+  ls(k,s);
+  if(navigator.vibrate) navigator.vibrate(15);
+  renderWD();
+  updateWoProgress();
+}
+
+// Hızlı giriş — hareketin tüm boş setlerini son kayıttan doldur (dolu setlere dokunmaz)
+function hizliKopyalaHepsi(mi,sc){
+  var k='wo_'+cWO+'_w'+cWk;
+  var s=lg(k,{});
+  var prev=oncekiSetler(cWO,mi,cWk).ss;
+  var son=null;
+  for(var si=0;si<sc;si++){
+    var key=mi+'_'+si;
+    var pv=prev[key];
+    if(parseSet(pv)) son=pv;
+    if(!parseSet(s[key]||'')){
+      var kaynak=parseSet(pv)?pv:son; // önceki seferde bu set yoksa son bilinen seti kullan
+      if(kaynak) s[key]=kaynak;
+    }
+  }
+  ls(k,s);
+  if(navigator.vibrate) navigator.vibrate(15);
+  renderWD();
+  updateWoProgress();
+}
+
 function renderWD(){
   var wo=WOS[cWO];
   var ss=lg('wo_'+cWO+'_w'+cWk,{});
@@ -2415,6 +2448,15 @@ function renderWD(){
     var op=oncekiSetler(cWO,mi,cWk);
     var prevSS=op.ss;
     var prevEtiket=op.w===cWk-1?'Önceki':'Son ('+op.w+'. hf)';
+    // Hızlı giriş: boş set var ve önceki kayıt varsa tek dokunuşla hepsini kopyala
+    var bosVarMi=false,kopyalanabilir=0;
+    for(var sq=0;sq<sc;sq++){
+      if(!parseSet(ss[mi+'_'+sq]||'')) bosVarMi=true;
+      if(parseSet(prevSS[mi+'_'+sq]||'')) kopyalanabilir++;
+    }
+    if(bosVarMi&&kopyalanabilir>0){
+      h+='<button onclick="hizliKopyalaHepsi('+mi+','+sc+')" style="width:100%;margin:8px 0 4px;padding:10px;border-radius:10px;border:1px solid rgba(48,209,88,0.35);background:rgba(48,209,88,0.12);color:var(--green);font-size:13px;font-weight:600;cursor:pointer">⚡ '+(op.w===cWk-1?'Geçen haftaki gibi doldur':'Son seferki gibi doldur · '+op.w+'. hf')+'</button>';
+    }
     for(var si=0;si<sc;si++){
       var kk=mi+'_'+si;
       var val=ss[kk]||'';
@@ -2438,7 +2480,17 @@ function renderWD(){
       // REP input
       h+='<input class="sinp" type="number" inputmode="numeric" placeholder="rep" value="'+repVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="rep" oninput="svS2(this)" style="width:56px;border-color:'+borderCol+';text-align:center">';
       h+='</div>';
-      h+='<span class="sok" id="ok_'+mi+'_'+si+'" style="font-size:16px;font-weight:700">✓</span>';
+      // Boş sete tek dokunuş: önce önceki haftanın aynı seti, yoksa bu haftanın bir önceki seti
+      var kopyaKaynak=null;
+      if(!parsedVal){
+        if(parseSet(prevVal)) kopyaKaynak=prevVal;
+        else if(si>0&&parseSet(ss[mi+'_'+(si-1)]||'')) kopyaKaynak=ss[mi+'_'+(si-1)];
+      }
+      if(kopyaKaynak){
+        h+='<button onclick="hizliKopyala('+mi+','+si+',\''+kopyaKaynak+'\')" style="padding:6px 9px;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">↺ '+kopyaKaynak.replace('x','×')+'</button>';
+      } else {
+        h+='<span class="sok" id="ok_'+mi+'_'+si+'" style="font-size:16px;font-weight:700">✓</span>';
+      }
       h+='</div>';
       h+='<div style="padding-left:44px;margin-bottom:2px">'+prevHint+'</div>';
 
