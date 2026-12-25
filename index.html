@@ -914,7 +914,7 @@ sal:{lbl:'Sali - Itis 1',nt:'Aksam 20:00',ord:[0,1,2,3,4,5,8,7],mv:[
   {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true},
   {n:'Overhead Cable Extension',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'}
 ]},
-per:{lbl:'Persembe - Cekis 1',nt:'Aksam 20:00',ord:[7,1,2,8,4,5,9,6],mv:[
+per:{lbl:'Persembe - Cekis 1',nt:'Aksam 20:00',ord:[7,1,2,8,10,4,5,9,6],mv:[
   {n:'Lat Pulldown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h',gz:true},
   {n:'Plate Loaded Wide Grip Row',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
   {n:'Cable Row',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
@@ -924,9 +924,10 @@ per:{lbl:'Persembe - Cekis 1',nt:'Aksam 20:00',ord:[7,1,2,8,4,5,9,6],mv:[
   {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true},
   {n:'Barfiks',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h',bw:true},
   {n:'Face Pull',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'},
-  {n:'Calf Raise',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'}
+  {n:'Calf Raise',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'},
+  {n:'Cable Lateral Raise',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'}
 ]},
-cmt:{lbl:'Cumartesi - Itis 2',nt:'Sabah 10:00',mv:[
+cmt:{lbl:'Cumartesi - Itis 2',nt:'Sabah 10:00',ord:[0,1,2,3,4,6,5],mv:[
   {n:'Shoulder Press Machine',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
   {n:'Lateral Raise',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Smith Machine Low Incline Press',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
@@ -947,6 +948,23 @@ paz:{lbl:'Pazar - Cekis+Bacak',nt:'Sabah 10:00',ord:[0,1,2,7,4,5,6,8],mv:[
   {n:'Hyperextension',s:2,r:'10-15',rpe:'RIR 1-2',lv:'m'}
 ]}
 };
+
+// ---- DELOAD ----
+// Otomatik: 29. haftadan başlayarak her 8 haftada bir. Elle açıp kapatılabilir (deload_w{hafta}).
+var DELOAD_ILK=29, DELOAD_ARALIK=8;
+function isDeload(wk){
+  var el=lg('deload_w'+wk,null);
+  if(el===true||el===false) return el;
+  return wk>=DELOAD_ILK && (wk-DELOAD_ILK)%DELOAD_ARALIK===0;
+}
+function deloadToggle(){
+  ls('deload_w'+cWk,!isDeload(cWk));
+  renderWD();renderWoPlan();updateWoProgress();
+}
+function sonrakiDeload(wk){
+  for(var w=wk+1;w<wk+60;w++){ if(isDeload(w)) return w; }
+  return null;
+}
 
 // Görünür hareketler, görünüm sırasıyla — her eleman {m:hareket, mi:kayıt index'i}
 function aktifMv(wo){
@@ -1036,6 +1054,7 @@ var FORM_NOTES={
   'Overhead Cable Extension':'Halata arkanı dön, dirsekler başın yanında sabit ve tavana baksın. Altta triceps tam esnesin, üstte kilitle. Bel kamburlaşmasın.',
   'Barfiks':'Avuç öne, omuz genişliğinden biraz geniş. Önce kürekleri aşağı çek, sonra dirsekleri kaburgaya sür. Çene barı geçsin, altta tam sarkma. Sallanma yok. kg kutusu = ek ağırlık (0 = sadece vücut, asist için eksi).',
   'Face Pull':'Halat göz hizasında. Dirsekler yüksek ve dışarıda, ipi yüzüne doğru çekerken uçları ayır, sonda elleri kulak yanına döndür. Arka omuz ve rotator cuff hedef, ağır yükleme.',
+  'Cable Lateral Raise':'Kablo vücudun önünden çaprazlama, tek kol. Kolu 30 derece önde yana kaldır, omuz hizasında dur. Trapez kalkmasın, dirsek elden önde çıksın. Altta tam esneme.',
   'Calf Raise':'En altta 1 sn esnemede bekle, en üstte 1 sn sık. Sekme yok, tam hareket açıklığı.',
   'Tek Kol DB Curl (Incline Bench)':'Koltuk altı bankın üst kenarında, kol bankın üstünden aşağı sarkar. Altta kolu tam açma ama kilitleme, negatifi 3 sn yavaş indir. Biceps kısa baş vurgulu.',
   'Leg Curl':'Kalça pede bastırılı, kalkmasın. Topukları kalçaya doğru tam çek, 1 sn sık, kontrollü indir.',
@@ -1152,6 +1171,7 @@ function toplamHafta(){
 // Bir hareketin, verilen haftadan ÖNCEKİ en son kayıtlı haftasını bulur (1 hafta öncesiyle sınırlı değil)
 function oncekiSetler(wo,mi,wk){
   for(var w=wk-1;w>=1;w--){
+    if(isDeload(w)) continue; // deload haftası karşılaştırma kaynağı olmaz
     var ss=lg('wo_'+wo+'_w'+w,{});
     for(var k in ss){
       if(k.indexOf(mi+'_')===0 && ss[k] && ss[k]!=='tamam') return {w:w,ss:ss};
@@ -2394,7 +2414,10 @@ function renderWoPlan(){
     var calc=calcProgression(best.kg,best.rep);
     var hedef,renk,ikon;
 
-    if(calc.warn){
+    if(isDeload(cWk)){
+      hedef=best.kg+' kg · RIR 3';
+      renk='var(--blue)';ikon='🔋';
+    } else if(calc.warn){
       // Rep 6 altındaysa aynı ağırlıkla daha fazla rep öner
       hedef=best.kg+'×'+(best.rep+1)+' dene';
       renk='var(--orange)';ikon='→';
@@ -2460,7 +2483,21 @@ function hizliKopyalaHepsi(mi,sc){
 function renderWD(){
   var wo=WOS[cWO];
   var ss=lg('wo_'+cWO+'_w'+cWk,{});
-  var h='<div style="font-size:13px;color:#888;margin-bottom:10px">'+wo.nt+'</div>';
+  var h='';
+  if(isDeload(cWk)){
+    h+='<div style="background:rgba(10,132,255,0.12);border:1px solid rgba(10,132,255,0.35);border-radius:12px;padding:12px 14px;margin-bottom:12px">';
+    h+='<div style="font-size:14px;font-weight:700;color:var(--blue)">🔋 Deload haftası</div>';
+    h+='<div style="font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5">Aynı hareketler, aynı ağırlıklar — ama RIR 3 (2-3 tekrar yedekte bırak) ya da sadece 1 set. Tükenişe gitme. Bu haftanın setleri ilerleme karşılaştırmasına girmez.</div>';
+    h+='<button onclick="deloadToggle()" style="margin-top:8px;background:none;border:1px solid var(--border2);color:var(--sub);border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">Normal hafta yap</button>';
+    h+='</div>';
+  } else {
+    var sd=sonrakiDeload(cWk);
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin-bottom:8px">';
+    h+='<span>'+(sd?'Sonraki deload: '+sd+'. hafta':'')+'</span>';
+    h+='<button onclick="deloadToggle()" style="background:none;border:1px solid var(--border2);color:var(--sub);border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer">🔋 Bu hafta deload</button>';
+    h+='</div>';
+  }
+  h+='<div style="font-size:13px;color:#888;margin-bottom:10px">'+wo.nt+'</div>';
   aktifMv(wo).forEach(function(o){var m=o.m,mi=o.mi;
     var sc=m.s;
     var formNote=FORM_NOTES[m.n]||'';
@@ -2582,6 +2619,7 @@ function calcProgression(kg,rep){
 
 function getProgress(cur,prev,mv){
   if(!cur||!prev) return null;
+  if(isDeload(cWk)) return null; // deload'da ilerleme okları yok
   var c=parseSet(cur),p=parseSet(prev);
   if(!c||!p) return null;
   if(mv&&mv.bw){var vk=guncelKilo();c={score:(vk+c.kg)*c.rep};p={score:(vk+p.kg)*p.rep};}
