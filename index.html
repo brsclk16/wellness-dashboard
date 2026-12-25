@@ -4098,6 +4098,12 @@ if('serviceWorker' in navigator){
             }
           });
         });
+        // iPhone'da uygulama arka plandan dönünce 'load' tetiklenmiyor —
+        // her öne gelişte ve 30 dk'da bir yeni sürüm var mı kontrol et
+        document.addEventListener('visibilitychange', function(){
+          if(document.visibilityState === 'visible') reg.update().catch(function(){});
+        });
+        setInterval(function(){ reg.update().catch(function(){}); }, 30*60*1000);
       });
 
     // SW güncellenince sayfayı otomatik yenile

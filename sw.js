@@ -1,4 +1,4 @@
-const VERSION = '2026-12-25-v1';
+const VERSION = '2026-12-25-v2';
 const CACHE_NAME = 'wellness-' + VERSION;
 
 self.addEventListener('install', function(e){
@@ -39,8 +39,10 @@ self.addEventListener('fetch', function(e){
   var url = e.request.url;
   if(url.includes('api.anthropic')||url.includes('workers.dev')||url.includes('api.github')||url.includes('cdnjs')) return;
 
+  // Sayfanın kendisi için tarayıcı önbelleğini atla — her açılışta en güncel kod
+  var istek = e.request.mode === 'navigate' ? new Request(e.request.url, {cache:'no-store', credentials:'same-origin'}) : e.request;
   e.respondWith(
-    fetch(e.request).then(function(response){
+    fetch(istek).then(function(response){
       if(response && response.status === 200){
         var clone = response.clone();
         caches.open(CACHE_NAME).then(function(cache){ cache.put(e.request, clone); });
