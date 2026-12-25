@@ -899,45 +899,73 @@ var ML={
 ]
 };
 
+// NOT: Set verileri hareketin bu listedeki SIRASINA (index) göre kaydedilir.
+// Hareket SİLME / ARAYA EKLEME yapma — çıkanı gz:true ile gizle, yeniyi sona ekle, görünüm sırasını ord ile ver.
+// bw:true = vücut ağırlığı hareketi (kg kutusu = ek ağırlık, asist için eksi)
 var WOS={
-sal:{lbl:'Sali - Itis 1',nt:'Aksam 20:00',mv:[
+sal:{lbl:'Sali - Itis 1',nt:'Aksam 20:00',ord:[0,1,2,3,4,5,8,7],mv:[
   {n:'Plate Loaded Chest Press',s:2,r:'5-8',rpe:'RIR 1',lv:'h'},
   {n:'Smith Machine Low Incline Press',s:2,r:'5-8',rpe:'RIR 1',lv:'h'},
   {n:'Chest Fly Machine',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Shoulder Press Machine',s:2,r:'5-8',rpe:'RIR 1',lv:'h'},
-  {n:'Lateral Raise',s:3,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Lateral Raise',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Triceps Pushdown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
-  {n:'Triceps Dips',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true}
+  {n:'Triceps Dips',s:2,r:'8-12',rpe:'Tukeinis',lv:'m',gz:true},
+  {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true},
+  {n:'Overhead Cable Extension',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'}
 ]},
-per:{lbl:'Persembe - Cekis 1',nt:'Aksam 20:00',mv:[
-  {n:'Lat Pulldown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
+per:{lbl:'Persembe - Cekis 1',nt:'Aksam 20:00',ord:[7,1,2,8,4,5,9,6],mv:[
+  {n:'Lat Pulldown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h',gz:true},
   {n:'Plate Loaded Wide Grip Row',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
   {n:'Cable Row',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Dumbbell Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Cable Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Dumbbell Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m',gz:true},
+  {n:'Tek Kol DB Curl (Incline Bench)',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Hammer Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true}
+  {n:'Incline Yuruyus',s:1,r:'25 dk',rpe:'5.0 tempo / 15 incline',lv:'m',cardio:true},
+  {n:'Barfiks',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h',bw:true},
+  {n:'Face Pull',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'},
+  {n:'Calf Raise',s:2,r:'10-15',rpe:'Tukeinis',lv:'m'}
 ]},
 cmt:{lbl:'Cumartesi - Itis 2',nt:'Sabah 10:00',mv:[
   {n:'Shoulder Press Machine',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
-  {n:'Lateral Raise',s:3,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Lateral Raise',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Smith Machine Low Incline Press',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
   {n:'Chest Fly Machine',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Cable Rear Delt Fly',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
   {n:'Triceps Pushdown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
-  {n:'Triceps Dips',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'}
+  {n:'Triceps Dips',s:2,r:'6-10',rpe:'RIR 1-Tuk.',lv:'h',bw:true}
 ]},
-paz:{lbl:'Pazar - Cekis+Bacak',nt:'Sabah 10:00',mv:[
+paz:{lbl:'Pazar - Cekis+Bacak',nt:'Sabah 10:00',ord:[0,1,2,7,4,5,6,8],mv:[
   {n:'Plate Loaded Wide Grip Row',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
   {n:'Close Grip Lat Pulldown',s:2,r:'6-9',rpe:'RIR 1-Tuk.',lv:'h'},
-  {n:'Cable Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Hammer Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Tek Kol DB Curl (Incline Bench)',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Hammer Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m',gz:true},
   {n:'Leg Press (Guvenli)',s:2,r:'10-12',rpe:'RIR 1-2',lv:'h'},
   {n:'Leg Extension',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
-  {n:'Romanian Deadlift (DB)',s:2,r:'10-12',rpe:'Tukeinis',lv:'m'}
+  {n:'Leg Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Incline Dumbbell Curl',s:2,r:'8-12',rpe:'Tukeinis',lv:'m'},
+  {n:'Hyperextension',s:2,r:'10-15',rpe:'RIR 1-2',lv:'m'}
 ]}
 };
+
+// Görünür hareketler, görünüm sırasıyla — her eleman {m:hareket, mi:kayıt index'i}
+function aktifMv(wo){
+  var sira=wo.ord||wo.mv.map(function(_,i){return i;});
+  return sira.filter(function(i){return wo.mv[i]&&!wo.mv[i].gz;}).map(function(i){return {m:wo.mv[i],mi:i};});
+}
+// Son girilen vücut ağırlığı
+function guncelKilo(){
+  var kl=lg('kl',[]);
+  for(var i=kl.length-1;i>=0;i--){if(kl[i]&&kl[i].k) return parseFloat(kl[i].k);}
+  return 85;
+}
+// Vücut ağırlığı hareketleri için bilgi satırı
+function bwBilgi(ek,rep){
+  var vk=guncelKilo(),top=Math.round((vk+(ek||0))*10)/10;
+  var t='<span style="color:var(--sub)">Toplam yük: ~'+top+' kg (vücut '+vk+(ek?(ek>0?' + ':' − ')+Math.abs(ek):'')+')</span>';
+  if(rep>=9) t+='&nbsp;·&nbsp;<span style="color:var(--green)">9+ tekrar → ek ağırlık zamanı</span>';
+  return t;
+}
 
 var SUPS=[
   {t:'Sabah',n:'Ester-C',d:'1 tablet (500-1000mg) - kahveyle birlikte 1 bardak suyla',b:'bb',bt:'Bagisiklik'},
@@ -1005,6 +1033,14 @@ var FORM_NOTES={
   'Leg Press':'Ayaklar platformün biraz üstünde. Kalça koltuktan kalkmasın. Negatifi 4 saniyede kontrollü indir. Dizleri tam kilitme, hafif bükülü bırak.',
   'Leg Extension':'Diz makinenin dönme ekseniyle hizalı. Tepe noktada 1-2 saniye bekle, quadricepsi tam sıkıştır. Ağırlığı serbest bırakma, kontrollü indir.',
   'Romanian Deadlift (DB)':'Sırt düz, dizler hafif bükülü. Dumbbellları bacağa yakın tut. Kalçayı geriye iterek in, hamstringlerin gerildiğini hisset. Belde değil arka bacakta hissetmelisin.',
+  'Overhead Cable Extension':'Halata arkanı dön, dirsekler başın yanında sabit ve tavana baksın. Altta triceps tam esnesin, üstte kilitle. Bel kamburlaşmasın.',
+  'Barfiks':'Avuç öne, omuz genişliğinden biraz geniş. Önce kürekleri aşağı çek, sonra dirsekleri kaburgaya sür. Çene barı geçsin, altta tam sarkma. Sallanma yok. kg kutusu = ek ağırlık (0 = sadece vücut, asist için eksi).',
+  'Face Pull':'Halat göz hizasında. Dirsekler yüksek ve dışarıda, ipi yüzüne doğru çekerken uçları ayır, sonda elleri kulak yanına döndür. Arka omuz ve rotator cuff hedef, ağır yükleme.',
+  'Calf Raise':'En altta 1 sn esnemede bekle, en üstte 1 sn sık. Sekme yok, tam hareket açıklığı.',
+  'Tek Kol DB Curl (Incline Bench)':'Koltuk altı bankın üst kenarında, kol bankın üstünden aşağı sarkar. Altta kolu tam açma ama kilitleme, negatifi 3 sn yavaş indir. Biceps kısa baş vurgulu.',
+  'Leg Curl':'Kalça pede bastırılı, kalkmasın. Topukları kalçaya doğru tam çek, 1 sn sık, kontrollü indir.',
+  'Incline Dumbbell Curl':'Bank 45-60 derece, sırt yaslı, kollar vücudun arkasında sarkık. Dirsek öne kaçmasın. Biceps uzun baş gerilmiş pozisyonda çalışır.',
+  'Hyperextension':'45 derece sehpada kalçadan menteşe gibi in, sırt nötr. Üstte gövde bacaklarla düz çizgi olunca dur, aşırı geriye bükme. Kalçayı sıkarak kalk.',
   'Incline Yuruyus':'15 incline, 5.0 tempo, 25 dakika. Elleri tutma — serbest yürü. Gövde dik, karın kasılı. Her adımda topuktan bas. Kalça ve arka bacak aktif kalır.'
 };
 
@@ -1903,7 +1939,7 @@ function renderGunlukOzet(){
   try{
     var wo=WOS[cWO];
     if(wo){var ss=lg('wo_'+cWO+'_w'+cWk,{});var total=0,filled=0;
-      wo.mv.forEach(function(m,mi){if(!m.cardio)for(var si=0;si<m.s;si++){total++;if(ss[mi+'_'+si])filled++;}});
+      aktifMv(wo).forEach(function(o){var m=o.m,mi=o.mi;if(!m.cardio)for(var si=0;si<m.s;si++){total++;if(ss[mi+'_'+si])filled++;}});
       woPct=total>0?Math.round((filled/total)*100):0;}
   }catch(e){}
 
@@ -2342,7 +2378,7 @@ function renderWoPlan(){
   var wo=WOS[cWO];
   var h='';
   var hasAny=false;
-  wo.mv.forEach(function(m,mi){
+  aktifMv(wo).forEach(function(o){var m=o.m,mi=o.mi;
     // En son kayıtlı haftanın en iyi setini bul
     var op=oncekiSetler(cWO,mi,cWk);
     var prevSS=op.ss;
@@ -2425,7 +2461,7 @@ function renderWD(){
   var wo=WOS[cWO];
   var ss=lg('wo_'+cWO+'_w'+cWk,{});
   var h='<div style="font-size:13px;color:#888;margin-bottom:10px">'+wo.nt+'</div>';
-  wo.mv.forEach(function(m,mi){
+  aktifMv(wo).forEach(function(o){var m=o.m,mi=o.mi;
     var sc=m.s;
     var formNote=FORM_NOTES[m.n]||'';
     var noteBtn=formNote?'<button onclick="toggleNote('+mi+')" style="background:none;border:none;color:var(--sub);font-size:11px;cursor:pointer;padding:0;margin-left:6px">📋 Form</button>':'';
@@ -2461,7 +2497,7 @@ function renderWD(){
       var kk=mi+'_'+si;
       var val=ss[kk]||'';
       var prevVal=prevSS[kk]||'';
-      var prog=getProgress(val,prevVal);
+      var prog=getProgress(val,prevVal,m);
       var borderCol=prog==='green'?'var(--green)':prog==='yellow'?'var(--orange)':prog==='red'?'var(--red)':'var(--border2)';
 
       // Val'ı kg ve rep'e ayır
@@ -2475,7 +2511,7 @@ function renderWD(){
       h+='<span class="slb">'+(sc>1?(si+1)+'. set':'Set')+'</span>';
       // KG input
       h+='<div style="display:flex;gap:4px;align-items:center">';
-      h+='<input class="sinp" type="number" inputmode="decimal" step="any" placeholder="kg" value="'+kgVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="kg" oninput="svS2(this)" style="width:70px;border-color:'+borderCol+';text-align:center">';
+      h+='<input class="sinp" type="number" inputmode="decimal" step="any" placeholder="'+(m.bw?'+kg':'kg')+'" value="'+kgVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="kg" oninput="svS2(this)" style="width:70px;border-color:'+borderCol+';text-align:center">';
       h+='<span style="font-size:12px;color:var(--sub);font-weight:500">×</span>';
       // REP input
       h+='<input class="sinp" type="number" inputmode="numeric" placeholder="rep" value="'+repVal+'" data-mi="'+mi+'" data-si="'+si+'" data-field="rep" oninput="svS2(this)" style="width:56px;border-color:'+borderCol+';text-align:center">';
@@ -2494,8 +2530,8 @@ function renderWD(){
       h+='</div>';
       h+='<div style="padding-left:44px;margin-bottom:2px">'+prevHint+'</div>';
 
-      var calcVal=parsedVal?calcProgression(parsedVal.kg,parsedVal.rep):null;
-      var infoContent='';
+      var calcVal=(parsedVal&&!m.bw)?calcProgression(parsedVal.kg,parsedVal.rep):null;
+      var infoContent=(parsedVal&&m.bw)?bwBilgi(parsedVal.kg,parsedVal.rep):'';
       if(calcVal&&!calcVal.warn){
         infoContent='<span style="color:var(--sub)">1RM: ~'+calcVal.rm+' kg</span>&nbsp;·&nbsp;<span style="color:var(--green)">RIR 1: '+calcVal.rir1+' kg×6</span>&nbsp;·&nbsp;<span style="color:var(--red)">Tükeniş: '+calcVal.tukenis+' kg×6</span>&nbsp;·&nbsp;<span style="color:var(--blue)">Sonraki: '+calcVal.nextStep+' kg×6</span>';
       } else if(calcVal&&calcVal.warn){
@@ -2544,10 +2580,11 @@ function calcProgression(kg,rep){
   return {rm:rm.toFixed(1),rir1:rir1kg,tukenis:tukenisKg,nextStep:nextKg,color:'#4ade80'};
 }
 
-function getProgress(cur,prev){
+function getProgress(cur,prev,mv){
   if(!cur||!prev) return null;
   var c=parseSet(cur),p=parseSet(prev);
   if(!c||!p) return null;
+  if(mv&&mv.bw){var vk=guncelKilo();c={score:(vk+c.kg)*c.rep};p={score:(vk+p.kg)*p.rep};}
   if(c.score>p.score) return 'green';
   if(c.score===p.score) return 'yellow';
   return 'red';
@@ -2586,7 +2623,7 @@ function svS2(inp){
     var fullVal=kgVal+'x'+repVal;
     var prevSS=oncekiSetler(cWO,mi,cWk).ss;
     var prevVal=prevSS[key]||'';
-    var prog=getProgress(fullVal,prevVal);
+    var prog=getProgress(fullVal,prevVal,WOS[cWO].mv[mi]);
     var borderCol=prog==='green'?'var(--green)':prog==='yellow'?'var(--orange)':prog==='red'?'var(--red)':'var(--border2)';
 
     // Border güncelle
@@ -2603,7 +2640,9 @@ function svS2(inp){
 
     // RIR hesapla
     var infoEl=document.getElementById('prog_'+mi+'_'+si);
-    if(infoEl){
+    if(infoEl&&WOS[cWO].mv[mi]&&WOS[cWO].mv[mi].bw){
+      infoEl.innerHTML=bwBilgi(parseFloat(kgVal),parseFloat(repVal));
+    } else if(infoEl){
       var calc=calcProgression(parseFloat(kgVal),parseFloat(repVal));
       if(calc.warn){
         infoEl.innerHTML='<span style="color:var(--orange)">⚠ '+calc.warn+'</span>';
@@ -2628,7 +2667,7 @@ function svS(inp){
   updateWoProgress();
   var prev=oncekiSetler(cWO,mi,cWk).ss;
   var prevVal=prev[mi+'_'+si];
-  var prog=getProgress(inp.value,prevVal);
+  var prog=getProgress(inp.value,prevVal,WOS[cWO].mv[mi]);
   var ok=document.getElementById('ok_'+mi+'_'+si);
   if(ok){
     if(prog==='green'){ok.textContent='↑';ok.style.color='var(--green)';}
@@ -3074,12 +3113,14 @@ function toggleSup(i){
 
 // ---- LIFT CHART ----
 var LIFTS=[
-  {n:'Lat Pulldown',wo:'per',mi:0},
+  {n:'Lat Pulldown (eski)',wo:'per',mi:0},
   {n:'Leg Press',wo:'paz',mi:4},
   {n:'Chest Press',wo:'sal',mi:0},
   {n:'Shoulder Press',wo:'sal',mi:3},
   {n:'Cable Row',wo:'per',mi:2},
-  {n:'Lat Pulldown (Paz)',wo:'paz',mi:1}
+  {n:'Close Grip Pulldown',wo:'paz',mi:1},
+  {n:'Barfiks (ek kg)',wo:'per',mi:7},
+  {n:'Dips (ek kg)',wo:'cmt',mi:6}
 ];
 var cLift=0,liftCh=null;
 
@@ -3299,7 +3340,7 @@ function updateWoProgress(){
   var wo=WOS[cWO];
   var ss=lg('wo_'+cWO+'_w'+cWk,{});
   var total=0,filled=0;
-  wo.mv.forEach(function(m,mi){
+  aktifMv(wo).forEach(function(o){var m=o.m,mi=o.mi;
     for(var si=0;si<m.s;si++){
       total++;
       if(ss[mi+'_'+si]) filled++;
